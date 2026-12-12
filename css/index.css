@@ -1,0 +1,613 @@
+:root {
+  --primary: #1e3a8a;
+  --success: #15803d;
+  --whats: #25d366;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #cbd5e1;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: calc(70px + env(safe-area-inset-bottom));
+}
+
+.topbar {
+  background: var(--primary);
+  color: #fff;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topbar h1 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.btn-calc-toggle {
+  background: #fbbf24;
+  color: #000;
+  border: none;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 5 abas ajustadas para caberem nos 375px do iPhone 8 */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 46px;
+  z-index: 99;
+}
+
+.tab-btn {
+  padding: 10px 2px;
+  border: none;
+  background: none;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: center;
+  border-bottom: 3px solid transparent;
+  line-height: 1.2;
+}
+
+.tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background: #f8fafc;
+}
+
+.container {
+  max-width: 840px;
+  margin: 10px auto;
+  padding: 0 10px;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 0.98rem;
+  color: var(--primary);
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.card-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.card-header-flex h2 {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+.field {
+  margin-bottom: 10px;
+}
+
+.field label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #334155;
+}
+
+/* 16px evita zoom automático no Safari do iPhone 8 */
+input,
+select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 16px;
+  background: #fff;
+  color: var(--text);
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid var(--primary);
+  border-color: transparent;
+}
+
+.hint {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.78rem;
+  color: var(--success);
+  font-weight: 600;
+}
+
+/* Itens otimizados para digitação rápida no iPhone 8 */
+.item-row {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: 2fr 1.3fr 0.7fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 600px) {
+  .item-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .item-grid .item-nome,
+  .item-grid .item-categoria {
+    grid-column: 1 / -1;
+  }
+}
+
+.item-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.checkbox-montagem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #b45309;
+  cursor: pointer;
+}
+
+.checkbox-montagem input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.btn-remove {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: none;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.total-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 12px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 12px 0;
+  font-size: 1rem;
+}
+
+.total-box strong {
+  color: var(--primary);
+  font-size: 1.3rem;
+}
+
+.btn-primary {
+  width: 100%;
+  background: var(--success);
+  color: #fff;
+  border: none;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: #e2e8f0;
+  color: var(--text);
+  border: none;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.full-width {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+}
+
+.search-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.record-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: #fff;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.record-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.record-actions .btn-secondary,
+.record-actions .btn-remove {
+  flex: 1;
+  text-align: center;
+  padding: 8px 10px;
+}
+
+.badge {
+  background: #dbeafe;
+  color: var(--primary);
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-block;
+  margin: 2px;
+}
+
+.badge-montagem {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-origem {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.btn-whats-mini {
+  display: block;
+  text-align: center;
+  background: var(--whats);
+  color: #fff;
+  text-decoration: none;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+/* Painel de Padrões & Contagens no CRM */
+.padroes-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 480px) {
+  .padroes-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.padrao-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+
+.padrao-card h3 {
+  margin: 0 0 6px 0;
+  font-size: 0.85rem;
+  color: var(--primary);
+}
+
+.padrao-destaque {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--success);
+  margin-bottom: 6px;
+}
+
+.padrao-lista {
+  font-size: 0.8rem;
+  color: #334155;
+  line-height: 1.45;
+}
+
+/* Painel de Comissão Mensal */
+.comissao-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 360px) {
+  .comissao-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.comissao-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.comissao-box span {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.comissao-box strong {
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.comissao-box.destaque {
+  grid-column: 1 / -1;
+  background: #ecfdf5;
+  border-color: #86efac;
+}
+
+.comissao-box.destaque strong {
+  font-size: 1.35rem;
+  color: var(--success);
+}
+
+/* Modal Pós-Venda */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  z-index: 999;
+}
+
+.modal-box {
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+
+.despacho-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.btn-whats {
+  display: block;
+  padding: 14px 10px;
+  border-radius: 8px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.btn-whats.entregador {
+  background: #16a34a;
+}
+
+.btn-whats.gerente {
+  background: #0284c7;
+}
+
+/* Calculadora Flutuante ajustada para 375px */
+.calc-widget {
+  position: fixed;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  right: 12px;
+  width: 280px;
+  background: #1e293b;
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  z-index: 500;
+}
+
+@media (max-width: 420px) {
+  .calc-widget {
+    left: 10px;
+    right: 10px;
+    width: auto;
+  }
+}
+
+.calc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+
+.calc-header button {
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 4px 8px;
+}
+
+#calc-display {
+  background: #0f172a;
+  color: #38bdf8;
+  border: none;
+  text-align: right;
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  padding: 8px;
+}
+
+.calc-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.calc-shortcuts button {
+  background: #334155;
+  color: #fbbf24;
+  border: none;
+  padding: 8px 2px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.calc-grid button {
+  padding: 12px 6px;
+  border: none;
+  border-radius: 6px;
+  background: #475569;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.calc-grid .btn-op {
+  background: #0284c7;
+}
+
+.calc-grid .btn-eq {
+  background: #16a34a;
+  grid-row: span 2;
+}
+
+.calc-grid .span-2 {
+  grid-column: span 2;
+}
+
+.btn-apply-calc {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  background: #fbbf24;
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.hidden {
+  display: none !important;
+}

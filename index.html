@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CRM & Talão Digital - Móveis e Colchões</title>
+  <link rel="stylesheet" href="./css/index.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Talão & CRM</h1>
+    <nav class="tab-nav">
+      <button type="button" class="tab-btn active" onclick="openTab('tab-pedido', this)">+ Pedido</button>
+      <button type="button" class="tab-btn" onclick="openTab('tab-notas', this)">Notas</button>
+      <button type="button" class="tab-btn" onclick="openTab('tab-crm', this)">CRM</button>
+      <button type="button" class="tab-btn" onclick="openTab('tab-comissao', this)">%</button>
+      <button type="button" class="tab-btn" onclick="openTab('tab-config', this)">⚙️ Contatos</button>
+    </nav>
+  </header>
+
+  <main class="app-container">
+    <!-- ==========================================
+         ABA 1: NOVO PEDIDO / EDIÇÃO DE NOTA
+         ========================================== -->
+    <section id="tab-pedido" class="tab-content active">
+      <form id="form-pedido" class="card">
+        <h2>Dados da Nota</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="numero_nota">Nº da Nota / Talão *</label>
+            <input type="text" id="numero_nota" placeholder="Ex: 1234" required />
+          </div>
+          <div class="form-group">
+            <label for="origem_saida">Origem da Mercadoria *</label>
+            <select id="origem_saida" required>
+              <option value="Depósito Central">Depósito Central</option>
+              <option value="Loja da Reta Móveis">Loja da Reta Móveis</option>
+              <option value="Loja da Reta Colchões 1">Loja da Reta Colchões 1</option>
+              <option value="Loja da Reta Colchões 2">Loja da Reta Colchões 2</option>
+              <option value="Loja Magarca Móveis">Loja Magarca Móveis</option>
+              <option value="Loja Magarca Colchões">Loja Magarca Colchões</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="data_hora_atendimento">Data e Hora do Atendimento *</label>
+          <input type="datetime-local" id="data_hora_atendimento" required />
+        </div>
+
+        <h2>Cliente & Entrega</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="telefone">WhatsApp / Telefone *</label>
+            <input
+              type="tel"
+              id="telefone"
+              placeholder="21999998888"
+              onblur="buscarClientePorTelefone()"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="nome_cliente">Nome do Cliente *</label>
+            <input type="text" id="nome_cliente" placeholder="Nome completo" required />
+          </div>
+        </div>
+        <small id="status-cliente" class="status-hint"></small>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cep">CEP</label>
+            <input
+              type="text"
+              id="cep"
+              maxlength="9"
+              placeholder="00000-000"
+              oninput="mascaraCep(this)"
+              onblur="buscarCep()"
+            />
+          </div>
+          <div class="form-group">
+            <label for="numero_casa">Número / Complemento *</label>
+            <input type="text" id="numero_casa" placeholder="Ex: 120 Casa 2" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="endereco">Endereço (Rua, Bairro - Cidade) *</label>
+          <input type="text" id="endereco" placeholder="Rua, bairro, cidade" required />
+        </div>
+
+        <div class="form-group">
+          <label for="referencia">Ponto de Referência *</label>
+          <input type="text" id="referencia" placeholder="Ex: Próximo ao mercado / portão branco" required />
+        </div>
+
+        <h2>Prazo de Entrega & Montagem</h2>
+
+        <div class="form-row" style="align-items: center; margin-bottom: 10px;">
+          <label class="checkbox-montagem" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="entrega_padrao" checked onchange="alternarPrazoPadrao()" />
+            <span>🚚 Entrega: Padrão (Hoje)</span>
+          </label>
+
+          <label class="checkbox-montagem" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="montagem_padrao" checked onchange="alternarPrazoPadrao()" />
+            <span>🔧 Montagem: Padrão (Amanhã)</span>
+          </label>
+        </div>
+
+        <div id="box-agendamento-custom" class="form-row hidden">
+          <div id="grupo-entrega-custom" class="form-group hidden">
+            <label for="data_entrega_agendada">Dia da Entrega Agendada *</label>
+            <input type="date" id="data_entrega_agendada" />
+          </div>
+          <div id="grupo-montagem-custom" class="form-group hidden">
+            <label for="data_montagem_agendada">Dia da Montagem Agendada *</label>
+            <input type="date" id="data_montagem_agendada" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="obs_entrega">Observações de Entrega / Motivo do Agendamento</label>
+          <input type="text" id="obs_entrega" placeholder="Ex: Entregar após 14h / Cliente pediu sábado" />
+        </div>
+
+        <h2>Mercadorias</h2>
+        <div id="lista-itens"></div>
+        <button type="button" class="btn-secondary" onclick="adicionarItem()">+ Adicionar Mercadoria</button>
+
+        <h2>Pagamento</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pagamento">Forma de Pagamento *</label>
+            <select id="pagamento" required>
+              <option value="Crédito">Crédito</option>
+              <option value="Débito">Débito</option>
+              <option value="Pix">Pix</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Carnê / Crediário">Carnê / Crediário</option>
+              <option value="Misto">Misto</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="parcelas">Parcelas</label>
+            <input
+              type="text"
+              id="parcelas"
+              placeholder="Ex: 10x ou À vista"
+              oninput="calcularParcelaAutomatica()"
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="valor_parcela">Valor da Parcela (R$)</label>
+            <input type="number" id="valor_parcela" step="0.01" placeholder="Automático ou manual" />
+          </div>
+          <div class="form-group total-box">
+            <label>Total do Pedido</label>
+            <div id="valor-total-display" class="total-value">R$ 0,00</div>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-salvar" class="btn-primary">✅ Salvar Pedido & Atualizar CRM</button>
+      </form>
+    </section>
+
+    <!-- ==========================================
+         ABA 2: CONSULTA DE NOTAS SALVAS
+         ========================================== -->
+    <section id="tab-notas" class="tab-content">
+      <div class="card">
+        <div class="section-header">
+          <h2>Notas Emitidas</h2>
+          <button type="button" class="btn-secondary" onclick="carregarNotas()">🔄 Atualizar</button>
+        </div>
+        <div class="form-group">
+          <input
+            type="text"
+            id="busca-nota-input"
+            placeholder="Buscar por nº da nota ou nome do cliente..."
+            oninput="filtrarNotas()"
+          />
+        </div>
+        <div id="lista-notas-container"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         ABA 3: CRM & INTELIGÊNCIA DE VENDAS
+         ========================================== -->
+    <section id="tab-crm" class="tab-content">
+      <div id="painel-padroes-crm" class="padroes-grid"></div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2>Carteira de Clientes</h2>
+          <button type="button" class="btn-secondary" onclick="carregarCRM()">🔄 Atualizar</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <input
+              type="text"
+              id="filtro-crm-texto"
+              placeholder="Nome, telefone ou endereço..."
+              oninput="filtrarCRM()"
+            />
+          </div>
+          <div class="form-group">
+            <select id="filtro-crm-categoria" onchange="filtrarCRM()">
+              <option value="TODAS">Todas as categorias</option>
+              <option value="Cama/Colchão">Cama / Colchão</option>
+              <option value="Armário/Guarda-Roupa">Armário / Guarda-Roupa</option>
+              <option value="Kit Cozinha">Kit Cozinha</option>
+              <option value="Sofá/Sala">Sofá / Sala</option>
+              <option value="Mesa/Cadeiras">Mesa / Cadeiras</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+        </div>
+        <div id="lista-crm-container"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         ABA 4: COMISSÃO MENSAL DINÂMICA
+         ========================================== -->
+    <section id="tab-comissao" class="tab-content">
+      <div class="card">
+        <h2>Comissão Mensal</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="filtro-mes-comissao">Mês de Referência</label>
+            <select id="filtro-mes-comissao" onchange="atualizarPainelComissao()">
+              <option value="01">Janeiro</option>
+              <option value="02">Fevereiro</option>
+              <option value="03">Março</option>
+              <option value="04">Abril</option>
+              <option value="05">Maio</option>
+              <option value="06">Junho</option>
+              <option value="07">Julho</option>
+              <option value="08">Agosto</option>
+              <option value="09">Setembro</option>
+              <option value="10">Outubro</option>
+              <option value="11">Novembro</option>
+              <option value="12">Dezembro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="percentual-comissao">Percentual (%)</label>
+            <input
+              type="number"
+              id="percentual-comissao"
+              step="0.1"
+              min="0"
+              value="1"
+              oninput="alterarPercentualComissao(this.value)"
+            />
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <small>Notas no Mês</small>
+            <strong id="comissao-qtd-notas">0</strong>
+          </div>
+          <div class="kpi-box">
+            <small>Total Vendido</small>
+            <strong id="comissao-total-vendas">R$ 0,00</strong>
+          </div>
+          <div class="kpi-box destaque">
+            <small>Comissão (<span id="label-pct-comissao">1</span>%)</small>
+            <strong id="comissao-valor-pct">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div id="lista-comissao-notas"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         ABA 5: CONFIGURAÇÕES DE CONTATOS WHATSAPP
+         ========================================== -->
+    <section id="tab-config" class="tab-content">
+      <div class="card">
+        <h2>Contatos WhatsApp (DDD + Número)</h2>
+        <div class="form-group">
+          <label for="whats-entregador">WhatsApp do Entregador / Montador</label>
+          <input type="tel" id="whats-entregador" placeholder="Ex: 21999998888" />
+        </div>
+        <div class="form-group">
+          <label for="whats-gerente">WhatsApp da Gerente</label>
+          <input type="tel" id="whats-gerente" placeholder="Ex: 21988887777" />
+        </div>
+        <button type="button" class="btn-primary" onclick="salvarConfiguracoes()">💾 Salvar Contatos</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================
+       MODAL PÓS-VENDA (ENVIO WHATSAPP)
+       ========================================== -->
+  <div id="modal-despacho" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>Pedido Salvo com Sucesso!</h3>
+      <p id="resumo-modal-nota"></p>
+      <div class="despacho-actions">
+        <a id="link-whats-entregador" href="#" target="_blank" rel="noopener noreferrer" class="btn-whats entregador">
+          🚚 WhatsApp Entregador (Entrega & Montagem)
+        </a>
+        <a id="link-whats-gerente" href="#" target="_blank" rel="noopener noreferrer" class="btn-whats gerente">
+          📋 WhatsApp Gerente (Resumo da Venda)
+        </a>
+      </div>
+      <button type="button" class="btn-secondary" onclick="fecharModalDespacho()">Fechar</button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       CALCULADORA FLUTUANTE
+       ========================================== -->
+  <button type="button" id="btn-calc-toggle" class="calc-fab" onclick="toggleCalculadora()">🧮</button>
+  <div id="calc-popup" class="calc-popup hidden">
+    <div class="calc-header">
+      <span>Calculadora Rápida</span>
+      <button type="button" onclick="toggleCalculadora()">✕</button>
+    </div>
+    <input type="text" id="calc-display" readonly placeholder="0" />
+    <div class="calc-keys">
+      <button type="button" onclick="calcLimpar()">C</button>
+      <button type="button" onclick="calcApagar()">⌫</button>
+      <button type="button" onclick="calcInput('/')">÷</button>
+      <button type="button" onclick="calcInput('*')">×</button>
+      <button type="button" onclick="calcInput('7')">7</button>
+      <button type="button" onclick="calcInput('8')">8</button>
+      <button type="button" onclick="calcInput('9')">9</button>
+      <button type="button" onclick="calcInput('-')">−</button>
+      <button type="button" onclick="calcInput('4')">4</button>
+      <button type="button" onclick="calcInput('5')">5</button>
+      <button type="button" onclick="calcInput('6')">6</button>
+      <button type="button" onclick="calcInput('+')">+</button>
+      <button type="button" onclick="calcInput('1')">1</button>
+      <button type="button" onclick="calcInput('2')">2</button>
+      <button type="button" onclick="calcInput('3')">3</button>
+      <button type="button" onclick="calcCalcular()" class="calc-eq">=</button>
+      <button type="button" onclick="calcInput('0')" style="grid-column: span 2;">0</button>
+      <button type="button" onclick="calcInput('.')">.</button>
+    </div>
+  </div>
+
+  <script src="./js/index.js"></script>
+</body>
+</html>
